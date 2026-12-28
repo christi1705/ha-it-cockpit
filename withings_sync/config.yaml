@@ -1,0 +1,26 @@
+name: Withings Sync
+version: "0.1.0"
+slug: withings_sync
+description: Holt Messwerte der Withings-Waage zweimal täglich aus dem eigenen Withings-Konto
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: application
+boot: auto
+services:
+  - mqtt:need
+backup: hot
+options:
+  uhrzeiten:
+    - "10:00"
+    - "13:00"
+  zufall_minuten: 30
+schema:
+  email: email
+  passwort: password
+  benutzer_id: int(1,)
+  uhrzeiten:
+    - match(^([01]\d|2[0-3]):[0-5]\d$)
+  zufall_minuten: int(0,60)
+url: https://github.com/christi1705/ha-it-cockpit
