@@ -1,5 +1,5 @@
 name: Withings Sync
-version: "0.1.0"
+version: "0.1.1"
 slug: withings_sync
 description: Holt Messwerte der Withings-Waage zweimal täglich aus dem eigenen Withings-Konto
 arch:

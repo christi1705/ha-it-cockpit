@@ -28,5 +28,7 @@ Die Schaltfläche „Jetzt abrufen“ holt sofort.
   zunächst deaktiviert.
 - Withings bietet diesen Weg nicht offiziell an. Er kann durch Änderungen an
   der Website ausfallen und gegen die Nutzungsbedingungen verstoßen.
-- Verlangt Withings bei der Anmeldung einen Code (Zwei-Faktor), funktioniert
-  der Abruf nicht.
+- Withings verschickt bei jeder neuen Anmeldung einen Code per Mail. Die App
+  braucht ihn nicht, sie wählt „Stattdessen mit Passwort anmelden“. Weil sie
+  die Sitzung behält, sollte so eine Mail nur gelegentlich kommen.
+- Bei aktivierter Zwei-Faktor-Anmeldung funktioniert der Abruf nicht.

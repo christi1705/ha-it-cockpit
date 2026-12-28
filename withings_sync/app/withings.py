@@ -1,6 +1,7 @@
 """Anmeldung und Abruf bei Withings über die Schnittstelle der Website."""
 import json
 import os
+import re
 from urllib.parse import urljoin, urlsplit
 
 import requests
@@ -52,11 +53,10 @@ class Withings:
     def login(self):
         """Füllt die Formulare der Reihe nach aus: E-Mail, dann Passwort."""
         self.http.cookies.clear()
-        host = urlsplit(self.login_url).netloc
         r = self.http.get(self.login_url, timeout=TIMEOUT,
                           params={"r": "https://app.withings.com/", "appname": "hmw"})
         sent_email = sent_password = False
-        for _ in range(4):
+        for _ in range(6):
             r.raise_for_status()
             if sent_password and (self._cookie("session_key") or self._cookie("session_token")):
                 self._save_cookies()
@@ -91,16 +91,27 @@ class Withings:
                     raise LoginError("Withings kennt diese E-Mail-Adresse nicht.")
                 sent_email = True
             elif "other" in kinds:
-                raise LoginError("Withings verlangt einen Code (Zwei-Faktor). "
+                # Standardmäßig fragt Withings nach einem Mail-Code, verlinkt aber die Passwortseite
+                link = None if sent_password else form.find("a", href=re.compile(r"/password_check\b"))
+                if link:
+                    r = self.http.get(self._checked(urljoin(r.url, link["href"])),
+                                      timeout=TIMEOUT, headers={"Referer": r.url})
+                    continue
+                raise LoginError("Withings verlangt einen Code und bietet keine Passwort-Anmeldung an. "
                                  "Damit ist kein automatischer Abruf möglich.")
             else:
                 break
-            target = urljoin(r.url, form.get("action") or r.url)
-            if urlsplit(target).netloc != host or urlsplit(target).scheme != urlsplit(self.login_url).scheme:
-                raise LoginError("Unerwartetes Anmeldeziel, es wurde nichts gesendet.")
+            target = self._checked(urljoin(r.url, form.get("action") or r.url))
             r = self.http.post(target, data=data, timeout=TIMEOUT, headers={"Referer": r.url})
         raise LoginError(f"Unerwartete Seite bei der Anmeldung ({urlsplit(r.url).path}). "
                          "Vermutlich hat Withings den Ablauf geändert.")
+
+    def _checked(self, url):
+        """Zugangsdaten gehen nur an die Anmeldeseite von Withings."""
+        want, got = urlsplit(self.login_url), urlsplit(url)
+        if (got.scheme, got.netloc) != (want.scheme, want.netloc):
+            raise LoginError("Unerwartetes Anmeldeziel, es wurde nichts gesendet.")
+        return url
 
     @staticmethod
     def _form(html):
