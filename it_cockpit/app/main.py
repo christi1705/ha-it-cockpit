@@ -1,6 +1,6 @@
 """IT-Cockpit: sammelt Kosten der IT-Dienste und zeigt sie per Ingress an. Nur Standardbibliothek."""
 import json, os, threading, time, urllib.error, urllib.parse, urllib.request
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -26,10 +26,6 @@ def http(url, headers=None, body=None):
                                  headers={"User-Agent": "it-cockpit/0.1", "Content-Type": "application/json", **(headers or {})})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read() or b"null")
-
-
-def month_start():
-    return datetime.now(timezone.utc).strftime("%Y-%m-01T00:00:00Z")
 
 
 def usd_rate(opts):
@@ -73,27 +69,9 @@ def bunny(o, rate):
     return float(d["ThisMonthCharges"]) * rate, f"Guthaben {float(d['Balance']):.2f} $"
 
 
-def anthropic(o, rate):
-    if not o["anthropic_admin_key"].startswith("sk-ant-admin"):
-        raise ValueError("kein Admin-Key")
-    cents, page = 0.0, None
-    while True:
-        q = {"starting_at": month_start(), "limit": 31}
-        if page:
-            q["page"] = page
-        d = http("https://api.anthropic.com/v1/organizations/cost_report?" + urllib.parse.urlencode(q),
-                 {"x-api-key": o["anthropic_admin_key"], "anthropic-version": "2023-06-01"})
-        cents += sum(float(r["amount"]) for b in d["data"] for r in b["results"])
-        if not d.get("has_more"):
-            break
-        page = d["next_page"]
-    return cents / 100 * rate, f"{cents / 100:.2f} $ laut Kostenreport"
-
-
 SOURCES = [
     ("Scaleway", scaleway, ("scaleway_secret_key", "scaleway_organization_id"), "https://console.scaleway.com/billing"),
     ("Bunny", bunny, ("bunny_api_key",), "https://dash.bunny.net/account/billing"),
-    ("Claude API", anthropic, ("anthropic_admin_key",), "https://platform.claude.com/cost"),
 ]
 
 
@@ -132,10 +110,6 @@ def refresh():
                 s.update(kosten=round(cost, 2), status="ok")
             except Exception as e:  # Fehler eines Dienstes darf die anderen nicht stoppen
                 code = f"HTTP {e.code}" if isinstance(e, urllib.error.HTTPError) else type(e).__name__
-                if str(e) == "kein Admin-Key":
-                    code = "normaler API-Key, nötig ist ein Admin-Key sk-ant-admin…"
-                elif code == "HTTP 401":
-                    code = "HTTP 401, Key ungültig"
                 s.update(status="fehler", info=f"Abruf fehlgeschlagen: {code}")
                 prev = old.get(name)
                 if prev and prev.get("monatsschluessel") == month and prev.get("kosten") is not None:
@@ -148,18 +122,20 @@ def refresh():
     fix = fixed(o)
     variable = sum(s["kosten"] or 0 for s in services)
     fix_sum = sum(f["monat"] for f in fix)
+    ha_sum = sum(f["monat"] for f in fix if f["kategorie"] == "Home Assistant")
+    web_sum = variable + fix_sum - ha_sum
     history = load(DATA / "history.json", {})
-    history[month] = {"gesamt": round(variable + fix_sum, 2),
+    history[month] = {"gesamt": round(variable + fix_sum, 2), "web": round(web_sum, 2), "ha": round(ha_sum, 2),
                       "unvollstaendig": any(s["status"] != "ok" for s in services)}
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / "history.json").write_text(json.dumps(history))
     infrastruktur = infra.collect(o, http)
     for provider in infrastruktur:
         if provider["name"] == "Scaleway":
-            provider["items"] += [{"name": k, "info": f"abgerechnet diesen Monat: {v:.2f} €", "status": ""}
+            provider["items"] += [{"typ": "Abgerechnet", "name": k, "info": f"{v:.2f} € diesen Monat", "status": ""}
                                   for k, v in sorted(billed.items())]
     result = {"infra": infrastruktur, "stand": datetime.now().astimezone().isoformat(timespec="minutes"), "dienste": services, "fix": fix,
-              "variabel": round(variable, 2), "fixsumme": round(fix_sum, 2), "gesamt": history[month]["gesamt"],
+              "variabel": round(variable, 2), "fixsumme": round(fix_sum, 2), "web": round(web_sum, 2), "ha": round(ha_sum, 2), "gesamt": history[month]["gesamt"],
               "verlauf": dict(sorted(history.items())[-12:]), "updates": ha_updates(), "kurs": rate}
     state.update(result)
     publish(result)
@@ -168,7 +144,8 @@ def refresh():
 def publish(r):
     if not TOKEN:
         return
-    values = {"gesamt": ("IT-Kosten Monat", r["gesamt"])}
+    values = {"gesamt": ("IT-Kosten Monat", r["gesamt"]), "web": ("IT-Kosten Web", r["web"]),
+              "home_assistant": ("IT-Kosten Home Assistant", r["ha"])}
     for s in r["dienste"]:
         if s["kosten"] is not None:
             values[s["name"].lower().replace(" ", "_")] = (f"IT-Kosten {s['name']}", s["kosten"])

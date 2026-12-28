@@ -1,6 +1,6 @@
 # IT-Cockpit
 
-Monatskosten von Scaleway, Bunny und der Claude API, dazu eigene Fixkosten (Domains, Nabu Casa) und offene HA-Updates.
+Monatskosten von Scaleway und Bunny, dazu eigene Fixkosten (Domains, Nabu Casa) und offene HA-Updates.
 
 ## Infrastruktur
 
@@ -12,9 +12,6 @@ Bunny: Pull Zones, Storage Zones, DNS-Zonen, Edge Scripts.
 
 - **Scaleway**: IAM → Application mit Policy `BillingReadOnly` (Organisation) → API-Key. Secret Key und Organization ID eintragen.
 - **Bunny**: API-Key mit Recht `Billing.Read`.
-- **Claude API**: Admin-Key (`sk-ant-admin…`). Gibt es nur für Organisationen, nicht für Einzelkonten
-  (Console → Settings → Organization). Achtung: Dieser Key hat weitreichende Verwaltungsrechte.
-  Ohne Key kannst du einen Schätzbetrag als Fixkosten eintragen.
 - **domainssaubillig**: keine API eingebunden, deshalb als Fixkosten:
 
 ```yaml
@@ -27,9 +24,11 @@ Bunny: Pull Zones, Storage Zones, DNS-Zonen, Edge Scripts.
 
 `faellig` ist optional; unter 30 Tagen wird der Eintrag markiert. Nach Verlängerung das Datum anpassen.
 
+Einträge mit `kategorie: Home Assistant` werden getrennt von den Web-Diensten ausgewiesen.
+
 ## Sensoren
 
-`sensor.it_kosten_gesamt`, `..._scaleway`, `..._bunny`, `..._claude_api` (nach einem HA-Neustart erst mit dem nächsten Abruf wieder da).
+`sensor.it_kosten_gesamt`, `..._scaleway`, `..._bunny`, `..._web`, `..._home_assistant` (nach einem HA-Neustart erst mit dem nächsten Abruf wieder da).
 
 ## Grenzen
 

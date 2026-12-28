@@ -1,5 +1,5 @@
 name: IT-Cockpit
-version: "0.2.0"
+version: "0.3.0"
 slug: it_cockpit
 description: Überblick über IT-Dienste und deren Kosten
 arch:
@@ -19,7 +19,6 @@ options:
   scaleway_secret_key: ""
   scaleway_organization_id: ""
   bunny_api_key: ""
-  anthropic_admin_key: ""
   usd_eur_fallback: 0.9
   refresh_hours: 6
   fixkosten:
@@ -31,7 +30,6 @@ schema:
   scaleway_secret_key: password?
   scaleway_organization_id: str?
   bunny_api_key: password?
-  anthropic_admin_key: password?
   usd_eur_fallback: float
   refresh_hours: int(1,24)
   fixkosten:

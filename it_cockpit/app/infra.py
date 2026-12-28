@@ -41,7 +41,7 @@ def scaleway(o, http):
                     name = x.get("name") or x.get("domain") or ".".join(filter(None, (x.get("subdomain"), x.get("domain")))) or "?"
                     detail = [label, x.get("commercial_type") or x.get("node_type") or x.get("version") or x.get("runtime"), place]
                     state = x.get("state") or x.get("status") or ""
-                    items.append({"name": name, "info": " · ".join(filter(None, detail)), "status": str(state)})
+                    items.append({"typ": label, "name": name, "info": " · ".join(filter(None, detail[1:])), "status": str(state)})
                 if len(rows) < 100:
                     return items, None
                 page += 1
@@ -91,7 +91,13 @@ def bunny(o, http):
         try:
             for x in listing(path):
                 name, detail, state = pick(x)
-                items.append({"name": name, "info": " · ".join(filter(None, [label, *detail])), "status": state})
+                item = {"typ": label, "name": name, "info": " · ".join(filter(None, detail)), "status": state}
+                if label == "Pull Zone":  # Verknüpfungen für den Plan
+                    item.update(info=mb(x.get("MonthlyBandwidthUsed")) + " Traffic", storage=x.get("StorageZoneId"),
+                                hosts=[h["Value"] for h in x.get("Hostnames") or [] if not h.get("IsSystemHostname")])
+                if label == "Storage Zone":
+                    item["id"] = x.get("Id")
+                items.append(item)
         except Exception as e:
             errors.append(f"{label}: {why(e)}")
     return items, errors
