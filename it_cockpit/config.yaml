@@ -1,5 +1,5 @@
 name: IT-Cockpit
-version: "0.4.0"
+version: "0.5.0"
 slug: it_cockpit
 description: Überblick über IT-Dienste und deren Kosten
 arch:
@@ -38,4 +38,5 @@ schema:
       betrag: float
       intervall: list(monatlich|jaehrlich)
       faellig: match(^\d{4}-\d{2}-\d{2}$)?
+      ziel: str?
 url: https://github.com/christi1705/ha-it-cockpit

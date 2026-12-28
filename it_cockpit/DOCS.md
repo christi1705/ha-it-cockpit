@@ -22,6 +22,7 @@ Bunny: Pull Zones, Storage Zones, DNS-Zonen, Edge Scripts.
   faellig: "2027-03-01"
 ```
 
+`ziel` (optional) nennt die Domain, auf die weitergeleitet wird.
 `faellig` ist optional; unter 30 Tagen wird der Eintrag markiert. Nach Verlängerung das Datum anpassen.
 
 Einträge mit `kategorie: Home Assistant` werden getrennt von den Web-Diensten ausgewiesen.
