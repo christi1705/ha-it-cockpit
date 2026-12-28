@@ -1,0 +1,43 @@
+name: IT-Cockpit
+version: "0.1.0"
+slug: it_cockpit
+description: Überblick über IT-Dienste und deren Kosten
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:server-network
+panel_title: IT-Cockpit
+panel_admin: true
+homeassistant_api: true
+backup: hot
+options:
+  scaleway_secret_key: ""
+  scaleway_organization_id: ""
+  bunny_api_key: ""
+  anthropic_admin_key: ""
+  usd_eur_fallback: 0.9
+  refresh_hours: 6
+  fixkosten:
+    - name: Nabu Casa
+      kategorie: Home Assistant
+      betrag: 0
+      intervall: monatlich
+schema:
+  scaleway_secret_key: password?
+  scaleway_organization_id: str?
+  bunny_api_key: password?
+  anthropic_admin_key: password?
+  usd_eur_fallback: float
+  refresh_hours: int(1,24)
+  fixkosten:
+    - name: str
+      kategorie: str
+      betrag: float
+      intervall: list(monatlich|jaehrlich)
+      faellig: match(^\d{4}-\d{2}-\d{2}$)?
+url: https://github.com/christi1705/ha-it-cockpit

@@ -1,0 +1,46 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IT-Cockpit</title><style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1c1c1a;--sub:#6b6b66;--line:#e6e6e1;--bar:#2a78d6;--bad:#c4302b;--warn:#9a6200}
+@media(prefers-color-scheme:dark){:root{--bg:#121211;--card:#1b1b19;--ink:#eee;--sub:#9c9c95;--line:#2c2c29;--bar:#3987e5;--bad:#ff7a70;--warn:#e8a93a}}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:20px;max-width:720px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.hero{font-size:44px;font-weight:600;letter-spacing:-1px}.sub{color:var(--sub);font-size:13px}
+button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer}
+h2{font-size:13px;color:var(--sub);font-weight:500;margin:28px 0 8px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.row:first-child{border:0}.val{white-space:nowrap;font-variant-numeric:tabular-nums}
+.fehler{color:var(--bad)}.warn{color:var(--warn)}
+.chart{display:flex;align-items:end;gap:6px;height:150px;padding:14px}
+.col{flex:1;max-width:56px;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:4px;font-size:11px;color:var(--sub)}
+.bar{width:100%;background:var(--bar);border-radius:4px 4px 0 0}
+</style></head><body>
+<header><div><div class="sub">IT-Kosten diesen Monat</div><div class="hero" id="total">…</div><div class="sub" id="split"></div></div>
+<button id="reload">Aktualisieren</button></header>
+<h2>Dienste (laufender Monat)</h2><div class="list" id="services"></div>
+<h2>Fixkosten (Monatsanteil)</h2><div class="list" id="fix"></div>
+<h2>Home Assistant</h2><div class="list" id="ha"></div>
+<h2>Verlauf</h2><div class="list"><div class="chart" id="chart"></div></div>
+<p class="sub" id="stand" style="margin-top:14px"></p>
+<script>
+const $=id=>document.getElementById(id), eur=v=>v.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+function row(title,sub,val,cls,url){const e=document.createElement(url?'a':'div');e.className='row';
+ if(url){e.href=url;e.target='_blank';e.rel='noopener'}
+ const l=document.createElement('div'),t=document.createElement('div'),s=document.createElement('div'),v=document.createElement('div');
+ t.textContent=title;s.textContent=sub;s.className='sub '+(cls||'');v.textContent=val;v.className='val';l.append(t,s);e.append(l,v);return e}
+function render(d){if(!d.stand){setTimeout(get,2000);return}
+ $('total').textContent=eur(d.gesamt);
+ $('split').textContent=`${eur(d.variabel)} Verbrauch + ${eur(d.fixsumme)} fix`+(d.dienste.some(s=>s.status!=='ok')?' · unvollständig':'');
+ $('services').replaceChildren(...d.dienste.map(s=>row(s.name,s.info,s.kosten==null?'–':eur(s.kosten),s.status==='fehler'?'fehler':'',s.url)));
+ const due=f=>f.tage==null?'':f.tage<0?' · Termin überschritten':` · fällig in ${f.tage} Tagen`;
+ $('fix').replaceChildren(...d.fix.map(f=>row(f.name,f.kategorie+due(f),eur(f.monat),f.tage!=null&&f.tage<30?'warn':'')));
+ const u=d.updates;
+ $('ha').replaceChildren(row('Updates',u==null?'Status nicht abrufbar':u.length?u.join(', '):'Alles aktuell',u==null?'–':String(u.length),u&&u.length?'warn':''));
+ const h=Object.entries(d.verlauf),max=Math.max(1,...h.map(x=>x[1].gesamt));
+ $('chart').replaceChildren(...h.map(([m,x])=>{const c=document.createElement('div');c.className='col';c.title=`${m}: ${eur(x.gesamt)}${x.unvollstaendig?' (unvollständig)':''}`;
+  const n=document.createElement('div'),b=document.createElement('div'),l=document.createElement('div');n.textContent=Math.round(x.gesamt)+' €';b.className='bar';b.style.height=x.gesamt/max*70+'%';l.textContent=m.slice(5)+'/'+m.slice(2,4);c.append(n,b,l);return c}));
+ $('stand').textContent=`Stand ${new Date(d.stand).toLocaleString('de-DE')} · 1 $ = ${d.kurs.toFixed(3)} € · Beträge ohne Gewähr, maßgeblich sind die Rechnungen`}
+const get=()=>fetch('api/data').then(r=>r.json()).then(render).catch(()=>$('stand').textContent='Keine Verbindung zum Add-on');
+$('reload').onclick=async e=>{e.target.disabled=true;try{render(await(await fetch('api/refresh',{method:'POST'})).json())}finally{e.target.disabled=false}};
+get();
+</script></body></html>
