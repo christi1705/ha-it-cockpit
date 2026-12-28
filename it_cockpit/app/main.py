@@ -4,6 +4,8 @@ from datetime import date, datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import infra
+
 HERE = Path(__file__).parent
 DATA = Path(os.environ.get("COCKPIT_DATA", "/data"))
 TOKEN = os.environ.get("SUPERVISOR_TOKEN")
@@ -37,8 +39,12 @@ def usd_rate(opts):
         return float(opts.get("usd_eur_fallback", 0.9))
 
 
+billed = {}
+
+
 def scaleway(o, rate):
     total, seen, page, parts = 0.0, 0, 1, {}
+    billed.clear()
     while True:
         q = urllib.parse.urlencode({"organization_id": o["scaleway_organization_id"], "page": page, "page_size": 100})
         d = http(f"https://api.scaleway.com/billing/v2beta1/consumptions?{q}", {"X-Auth-Token": o["scaleway_secret_key"]})
@@ -49,6 +55,9 @@ def scaleway(o, rate):
             if v.get("currency_code") == "USD":
                 eur *= rate
             total += eur
+            what = " · ".join(filter(None, (c.get("product_name"), c.get("resource_name"))))
+            if what:
+                billed[what] = billed.get(what, 0) + eur
             key = c.get("category_name") or "Sonstiges"
             parts[key] = parts.get(key, 0) + eur
         seen, page = seen + len(rows), page + 1
@@ -65,6 +74,8 @@ def bunny(o, rate):
 
 
 def anthropic(o, rate):
+    if not o["anthropic_admin_key"].startswith("sk-ant-admin"):
+        raise ValueError("kein Admin-Key")
     cents, page = 0.0, None
     while True:
         q = {"starting_at": month_start(), "limit": 31}
@@ -121,7 +132,11 @@ def refresh():
                 s.update(kosten=round(cost, 2), status="ok")
             except Exception as e:  # Fehler eines Dienstes darf die anderen nicht stoppen
                 code = f"HTTP {e.code}" if isinstance(e, urllib.error.HTTPError) else type(e).__name__
-                s.update(status="fehler", info=f"Abruf fehlgeschlagen ({code})")
+                if str(e) == "kein Admin-Key":
+                    code = "normaler API-Key, nötig ist ein Admin-Key sk-ant-admin…"
+                elif code == "HTTP 401":
+                    code = "HTTP 401, Key ungültig"
+                s.update(status="fehler", info=f"Abruf fehlgeschlagen: {code}")
                 prev = old.get(name)
                 if prev and prev.get("monatsschluessel") == month and prev.get("kosten") is not None:
                     s.update(kosten=prev["kosten"], info=s["info"] + ", letzter Wert")
@@ -138,7 +153,12 @@ def refresh():
                       "unvollstaendig": any(s["status"] != "ok" for s in services)}
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / "history.json").write_text(json.dumps(history))
-    result = {"stand": datetime.now().astimezone().isoformat(timespec="minutes"), "dienste": services, "fix": fix,
+    infrastruktur = infra.collect(o, http)
+    for provider in infrastruktur:
+        if provider["name"] == "Scaleway":
+            provider["items"] += [{"name": k, "info": f"abgerechnet diesen Monat: {v:.2f} €", "status": ""}
+                                  for k, v in sorted(billed.items())]
+    result = {"infra": infrastruktur, "stand": datetime.now().astimezone().isoformat(timespec="minutes"), "dienste": services, "fix": fix,
               "variabel": round(variable, 2), "fixsumme": round(fix_sum, 2), "gesamt": history[month]["gesamt"],
               "verlauf": dict(sorted(history.items())[-12:]), "updates": ha_updates(), "kurs": rate}
     state.update(result)

@@ -9,7 +9,7 @@ button{background:none;border:1px solid var(--line);color:var(--ink);border-radi
 h2{font-size:13px;color:var(--sub);font-weight:500;margin:28px 0 8px}
 .list{background:var(--card);border:1px solid var(--line);border-radius:12px}
 .row{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
-.row:first-child{border:0}.val{white-space:nowrap;font-variant-numeric:tabular-nums}
+.row:first-child{border:0}.row>div:first-child{min-width:0;overflow-wrap:anywhere}.val{white-space:nowrap;font-variant-numeric:tabular-nums}
 .fehler{color:var(--bad)}.warn{color:var(--warn)}
 .chart{display:flex;align-items:end;gap:6px;height:150px;padding:14px}
 .col{flex:1;max-width:56px;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:4px;font-size:11px;color:var(--sub)}
@@ -18,6 +18,7 @@ h2{font-size:13px;color:var(--sub);font-weight:500;margin:28px 0 8px}
 <header><div><div class="sub">IT-Kosten diesen Monat</div><div class="hero" id="total">…</div><div class="sub" id="split"></div></div>
 <button id="reload">Aktualisieren</button></header>
 <h2>Dienste (laufender Monat)</h2><div class="list" id="services"></div>
+<div id="infra"></div>
 <h2>Fixkosten (Monatsanteil)</h2><div class="list" id="fix"></div>
 <h2>Home Assistant</h2><div class="list" id="ha"></div>
 <h2>Verlauf</h2><div class="list"><div class="chart" id="chart"></div></div>
@@ -32,6 +33,9 @@ function render(d){if(!d.stand){setTimeout(get,2000);return}
  $('total').textContent=eur(d.gesamt);
  $('split').textContent=`${eur(d.variabel)} Verbrauch + ${eur(d.fixsumme)} fix`+(d.dienste.some(s=>s.status!=='ok')?' · unvollständig':'');
  $('services').replaceChildren(...d.dienste.map(s=>row(s.name,s.info,s.kosten==null?'–':eur(s.kosten),s.status==='fehler'?'fehler':'',s.url)));
+ $('infra').replaceChildren(...(d.infra||[]).flatMap(p=>{const h=document.createElement('h2'),l=document.createElement('div');h.textContent=`Infrastruktur ${p.name}`;l.className='list';
+  l.append(...p.items.map(i=>row(i.name,i.info,i.status,'')),...p.fehler.map(f=>row('Nicht abrufbar',f,'','')));
+  if(!l.childElementCount)l.append(row('Keine Ressourcen gefunden','','',''));return[h,l]}));
  const due=f=>f.tage==null?'':f.tage<0?' · Termin überschritten':` · fällig in ${f.tage} Tagen`;
  $('fix').replaceChildren(...d.fix.map(f=>row(f.name,f.kategorie+due(f),eur(f.monat),f.tage!=null&&f.tage<30?'warn':'')));
  const u=d.updates;

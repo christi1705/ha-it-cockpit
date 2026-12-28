@@ -2,6 +2,12 @@
 
 Monatskosten von Scaleway, Bunny und der Claude API, dazu eigene Fixkosten (Domains, Nabu Casa) und offene HA-Updates.
 
+## Infrastruktur
+
+Nur lesend. Scaleway: Server, Bare Metal, Container, Functions, Kubernetes, Datenbanken, Registry, Mail-Domains, DNS-Zonen
+sowie alles, was diesen Monat abgerechnet wird. Der Key braucht dafür Leserechte auf die jeweiligen Produkte.
+Bunny: Pull Zones, Storage Zones, DNS-Zonen, Edge Scripts.
+
 ## Zugangsdaten (Tab „Konfiguration")
 
 - **Scaleway**: IAM → Application mit Policy `BillingReadOnly` (Organisation) → API-Key. Secret Key und Organization ID eintragen.
