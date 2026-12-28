@@ -1,30 +1,37 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IT-Cockpit</title><style>
-:root{--bg:#f4f4f1;--card:#fff;--ink:#181817;--sub:#6b6b66;--line:#e5e5df;--soft:#f4f4f1;--web:#2a78d6;--ha:#eb6834;--ok:#0a7f3f;--bad:#c4302b;--warn:#8a5a00}
-@media(prefers-color-scheme:dark){:root{--bg:#111110;--card:#1a1a19;--ink:#efefec;--sub:#9d9d95;--line:#2d2d2a;--soft:#232321;--web:#3987e5;--ha:#d95926;--ok:#4cc38a;--bad:#ff7a70;--warn:#e8a93a}}
+:root{--bg:#f3f3ef;--card:#fff;--ink:#17171a;--sub:#6a6a70;--line:#e4e4de;--soft:#f5f5f1;--web:#2a78d6;--ha:#eb6834;--bad:#c4302b;--warn:#8a5a00;--shadow:0 1px 2px #0000000d,0 8px 24px #0000000a}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1012;--card:#191a1e;--ink:#f0f0ee;--sub:#9b9ca3;--line:#2b2d33;--soft:#222429;--web:#3987e5;--ha:#d95926;--bad:#ff7a70;--warn:#e8a93a;--shadow:none}}
 *{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
-main{max-width:980px;margin:auto;padding:16px;display:grid;gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+main{max-width:1040px;margin:auto;padding:14px;display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0;box-shadow:var(--shadow)}
 .sub{color:var(--sub);font-size:12px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.hero{font-size:46px;font-weight:650;letter-spacing:-1.5px;line-height:1.1}
+.hero{font-size:52px;font-weight:700;letter-spacing:-2px;line-height:1.1}
 .top{display:flex;justify-content:space-between;gap:10px;align-items:start}
-button{background:var(--soft);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer}
-.split{display:flex;gap:2px;height:10px;margin:14px 0 8px}.split i{border-radius:4px;min-width:3px}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
-h2{font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
-.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
-.tile{color:inherit;text-decoration:none}.tile b{display:block;font-size:24px;font-weight:600;margin:2px 0}
+button{font:inherit;color:inherit;cursor:pointer}.btn{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
+.split{display:flex;gap:2px;height:12px;margin:14px 0 8px}.split i{border-radius:6px;min-width:4px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
+h2{font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+.tile{color:inherit;text-decoration:none;padding:13px;border-top:3px solid var(--web)}.tile b{display:block;font-size:22px;font-weight:650;margin:2px 0}
 .fehler{color:var(--bad)}.warn{color:var(--warn)}
-.plan{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.node{background:var(--soft);border-radius:10px;padding:8px 11px;overflow-wrap:anywhere}
-.node small{display:block;color:var(--sub);font-size:11px}
-.link{width:2px;height:10px;background:var(--web);margin-left:18px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .node{flex:1 1 150px}
-h3{font-size:12px;color:var(--sub);font-weight:600;margin:12px 0 6px}h3:first-child{margin-top:0}
-.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.row:first-child{border:0;padding-top:0}.row>div:first-child{min-width:0;overflow-wrap:anywhere}
+.map{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(14px,6vw,90px);align-items:center}
+.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.map path{fill:none;stroke:var(--web);stroke-width:2;opacity:.55;transition:opacity .15s}
+.lane{display:flex;flex-direction:column;gap:9px}.lanehead{align-self:start;font-size:11px;font-weight:600;color:var(--sub);padding-bottom:8px}
+.node{display:block;width:100%;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 9px;font-size:12px;line-height:1.35;overflow-wrap:anywhere;transition:opacity .15s}
+.node b{display:block;font-weight:600}.node small{display:block;color:var(--sub);font-size:10.5px}
+.map .node{cursor:pointer}.map .node.off{cursor:default}.node.off{border-style:dashed;background:none}
+.map.focus .node:not(.on){opacity:.28}.map.focus path:not(.on){opacity:.07}.map path.on{opacity:1;stroke-width:2.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .node{flex:1 1 140px;width:auto}
+.flow{display:flex;align-items:center;gap:6px}.flow .node{flex:1;text-align:center}.flow span{color:var(--ha);font-size:18px}
+h3{font-size:12px;color:var(--sub);font-weight:600;margin:14px 0 6px}h3:first-child{margin-top:0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.row:first-child{border:0;padding-top:0}.row>div:first-child{min-width:0;overflow-wrap:anywhere;flex:1}
+.track{height:4px;background:var(--soft);border-radius:2px;margin-top:6px}.track i{display:block;height:100%;border-radius:2px;background:var(--web)}
 .chart{display:flex;align-items:end;gap:8px;height:150px}
 .col{flex:1;max-width:52px;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:2px;font-size:11px;color:var(--sub)}
 .col i{display:block;width:100%;border-radius:3px}
+@media(max-width:600px){main{padding:10px}.card{padding:12px}.map{column-gap:14px}.map .node{padding:7px 5px;font-size:11px;border-radius:9px}.map .node small{font-size:9.5px}}
 </style></head><body><main id="app"><p class="sub" id="wait">Daten werden geladen …</p></main>
 <script>
 const app=document.getElementById('app');
@@ -38,7 +45,7 @@ const due=f=>f.tage==null?'':f.tage<0?' · Termin überschritten':` · fällig i
 const fixRow=f=>el('div','row',el('div','',f.name,el('div',f.tage!=null&&f.tage<30?'sub warn':'sub',(f.intervall==='jaehrlich'?eur(f.betrag)+' pro Jahr':'monatlich')+due(f))),el('div','num',eur(f.monat)));
 
 function overview(d){
- const b=el('button','','Aktualisieren');b.onclick=async()=>{b.disabled=true;try{render(await(await fetch('api/refresh',{method:'POST'})).json())}finally{b.disabled=false}};
+ const b=el('button','btn','Aktualisieren');b.onclick=async()=>{b.disabled=true;try{render(await(await fetch('api/refresh',{method:'POST'})).json())}finally{b.disabled=false}};
  const bar=el('div','split');for(const[k,v]of[['web',d.web],['ha',d.ha]])if(v>0){const i=el('i');i.style.background=`var(--${k})`;i.style.flex=v;bar.append(i)}
  const incomplete=d.dienste.some(s=>s.status!=='ok');
  return el('section','card',el('div','top',el('div','',sub('Gesamt diesen Monat'+(incomplete?' · unvollständig':'')),el('div','hero num',eur(d.gesamt))),b),bar,
@@ -47,35 +54,66 @@ function overview(d){
 function tiles(d){
  const t=d.dienste.map(s=>{const a=el('a','card tile',sub(s.name),el('b','num',eur(s.kosten)),el('div',s.status==='fehler'?'sub fehler':'sub',s.info));a.href=s.url;a.target='_blank';a.rel='noopener';return a});
  const other=d.fix.filter(f=>f.kategorie!=='Home Assistant');
- t.push(el('div','card tile',sub('Domains & Fixkosten'),el('b','num',eur(other.reduce((n,f)=>n+f.monat,0))),sub(other.length?`${other.length} Einträge, Monatsanteil`:'Noch nichts eingetragen')));
- return[head('web','Web & Cloud',d.web),el('div','tiles',...t),other.length?el('div','card',...other.map(fixRow)):null]}
+ t.push(el('div','card tile',sub('Domains'),el('b','num',eur(other.reduce((n,f)=>n+f.monat,0))),sub(other.length?`${other.length} Einträge, Monatsanteil`:'Noch nichts eingetragen')));
+ return[head('web','Web & Cloud',d.web),el('div','tiles',...t)]}
 
-function plan(d){
- const out=[];
- for(const p of d.infra||[]){
-  const of=t=>p.items.filter(i=>i.typ===t);
-  out.push(el('h2','',el('span','',`Plan ${p.name}`)));
-  const used=new Set();
-  const sites=of('Pull Zone').map(z=>{
-   const st=of('Storage Zone').find(s=>s.id===z.storage), dns=of('DNS-Zone').find(n=>(z.hosts||[]).some(h=>h===n.name||h.endsWith('.'+n.name)));
-   [z,st,dns].forEach(x=>x&&used.add(x));
-   const chain=[node((dns?'Domain · DNS bei '+p.name:'Domain'),(z.hosts||[]).join(', ')||'ohne eigene Domain'),node('Pull Zone (CDN)',z.name,[z.info,z.status].filter(Boolean).join(' · '))];
-   if(st)chain.push(node('Storage Zone',st.name,st.info));
-   return el('div','card',...chain.flatMap((n,i)=>i?[el('div','link'),n]:[n]))});
-  if(sites.length)out.push(el('div','plan',...sites));
-  const rest=p.items.filter(i=>i.typ!=='Pull Zone'&&!used.has(i)), groups=[...new Set(rest.map(i=>i.typ))];
-  if(groups.length||p.fehler.length||!sites.length){
-   const box=el('div','card');
-   for(const g of groups)box.append(el('h3','',g),el('div','chips',...rest.filter(i=>i.typ===g).map(i=>el('div','node',i.name,el('small','',[i.info,i.status].filter(Boolean).join(' · '))))));
-   if(p.fehler.length)box.append(el('h3','','Nicht abrufbar'),sub(p.fehler.join(' · ')));
-   if(!box.childElementCount)box.append(sub('Keine Ressourcen gefunden'));
-   out.push(box)}
- }
- return out}
+const land=r=>({DE:'Deutschland',UK:'Großbritannien',SE:'Schweden',NY:'New York',LA:'Los Angeles',SG:'Singapur',SYD:'Sydney'})[r]||r||'';
+const under=(host,dom)=>host===dom||host.endsWith('.'+dom);
+function box(id,title,...lines){const n=el('button','node',el('b','',title.replace(/([.-])/g,'$1\u200B')),...lines.filter(Boolean).map(l=>el('small','',l)));n.dataset.id=id;return n}
+function map(d){
+ const bunny=(d.infra||[]).find(p=>p.name==='Bunny'); if(!bunny)return[];
+ const of=t=>bunny.items.filter(i=>i.typ===t), zones=of('Pull Zone'), stores=of('Storage Zone'), dns=of('DNS-Zone'), scripts=of('Edge Script');
+ // Domains: eingetragene Domains plus alles, was nur bei Bunny auftaucht
+ const domains=d.fix.filter(f=>f.kategorie==='Domain').map(f=>f.name);
+ for(const h of zones.flatMap(z=>z.hosts||[]))if(!domains.some(x=>under(h,x)))domains.push(h);
+ const edges=[], used=new Set(), linked=n=>zones.some(z=>(z.hosts||[]).some(h=>under(h,n)));
+ const pos=n=>{const i=zones.findIndex(z=>(z.hosts||[]).some(h=>under(h,n)));return i<0?999:i};
+ domains.sort((a,b)=>pos(a)-pos(b));
+ const left=domains.map(n=>{const b=box('d:'+n,n,linked(n)?(dns.some(x=>x.name===n)?'DNS bei Bunny':'DNS extern'):'ohne Website');if(!linked(n))b.classList.add('off');return b});
+ const mid=zones.map(z=>{
+  const script=scripts.find(x=>x.id===z.script);used.add(script);
+  for(const n of domains)if((z.hosts||[]).some(h=>under(h,n)))edges.push(['d:'+n,'z:'+z.name]);
+  const st=stores.find(x=>x.id===z.storage);if(st){used.add(st);edges.push(['z:'+z.name,'s:'+st.name])}
+  const subs=(z.hosts||[]).filter(h=>!domains.includes(h)&&!h.startsWith('www.'));
+  return box('z:'+z.name,z.name,subs.join(', '),z.info,script&&'⚡ '+script.name,z.status)});
+ const right=stores.filter(x=>used.has(x)).map(x=>box('s:'+x.name,x.name,x.info.split(' · ').slice(1).join(' · '),'📍\u00A0'+land(x.region)));
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ const lane=(k)=>el('div','lane',...k), m=el('div','map',el('div','lanehead','Domain'),el('div','lanehead','CDN'),el('div','lanehead','Speicher'),lane(left),lane(mid),lane(right));
+ m.prepend(svg);
+ const nodes=()=>Object.fromEntries([...m.querySelectorAll('.node')].map(n=>[n.dataset.id,n]));
+ const draw=()=>{const o=m.getBoundingClientRect(),all=nodes();svg.replaceChildren(...edges.map(([a,b])=>{
+  const p=all[a].getBoundingClientRect(),q=all[b].getBoundingClientRect(),x=p.right-o.left,y=p.top+p.height/2-o.top,u=q.left-o.left,v=q.top+q.height/2-o.top,c=(u-x)/2;
+  const l=document.createElementNS('http://www.w3.org/2000/svg','path');l.setAttribute('d',`M${x} ${y}C${x+c} ${y} ${u-c} ${v} ${u} ${v}`);l.dataset.a=a;l.dataset.b=b;return l}))};
+ // Antippen hebt den ganzen Weg hervor
+ let active=null;
+ m.onclick=e=>{const n=e.target.closest('.node:not(.off)');const id=n&&n.dataset.id!==active?n.dataset.id:null;active=id;
+  const on=new Set(id?[id]:[]),walk=(from,to)=>{let grow=[id];while(grow.length){const c=grow.pop();for(const ed of edges)if(ed[from]===c&&!on.has(ed[to])){on.add(ed[to]);grow.push(ed[to])}}};
+  if(id){walk(0,1);walk(1,0)}
+  m.classList.toggle('focus',!!id);for(const[k,v]of Object.entries(nodes()))v.classList.toggle('on',on.has(k));
+  for(const p of svg.children)p.classList.toggle('on',on.has(p.dataset.a)&&on.has(p.dataset.b))};
+ new ResizeObserver(draw).observe(m);
+ const rest=[...stores,...scripts].filter(x=>!used.has(x));
+ return[el('h2','',el('span','','Landkarte')),el('div','card',m,el('div','sub','Antippen zeigt den ganzen Weg.'),
+  rest.length?el('h3','','Ohne Verbindung'):null,rest.length?el('div','chips',...rest.map(x=>el('div','node off',el('b','',x.name),el('small','',[x.typ,x.info].filter(Boolean).join(' · '))))):null,
+  bunny.fehler.length?sub('Nicht abrufbar: '+bunny.fehler.join(' · ')):null)]}
+function scaleway(d){
+ const p=(d.infra||[]).find(x=>x.name==='Scaleway'); if(!p)return[];
+ const items=p.items.filter(i=>i.typ!=='Abgerechnet').map(i=>[i.name,[i.typ,i.info,i.status].filter(Boolean).join(' · ')]);
+ const billed=[...new Set(p.items.filter(i=>i.typ==='Abgerechnet').map(i=>i.name.split(' · ')[0].replace(' Free Tier','')))];
+ items.push(...billed.map(n=>[n,'laut Abrechnung genutzt']));
+ return[el('h2','',el('span','','Außerdem bei Scaleway')),el('div','card',items.length?el('div','chips',...items.map(([n,i])=>el('div','node',el('b','',n),el('small','',i)))):sub('Keine Ressourcen gefunden'),
+  p.fehler.length?el('h3','','Ohne Leserecht oder nicht abrufbar'):null,p.fehler.length?sub(p.fehler.map(f=>f.split(':')[0]).join(', ')):null)]}
+function renewals(d){
+ const list=d.fix.filter(f=>f.kategorie!=='Home Assistant').sort((a,b)=>(a.tage??9999)-(b.tage??9999));
+ if(!list.length)return[];
+ return[el('h2','',el('span','','Nächste Verlängerungen')),el('div','card',...list.map(f=>{const r=fixRow(f);
+  if(f.tage!=null){const t=el('div','track'),i=el('i');i.style.width=Math.max(2,Math.min(100,100-f.tage/3.65))+'%';if(f.tage<30)i.style.background='var(--warn)';t.append(i);r.firstChild.append(t)}return r}))]}
 
 function home(d){
  const u=d.updates, box=el('div','card',...d.fix.filter(f=>f.kategorie==='Home Assistant').map(fixRow));
  box.append(el('div','row',el('div','','Updates',el('div',u&&u.length?'sub warn':'sub',u==null?'Status nicht abrufbar':u.length?u.join(', '):'Alles aktuell')),el('div','num',u==null?'–':String(u.length))));
+ const hop=(t,i)=>el('div','node',el('b','',t),el('small','',i));
+ box.prepend(el('div','flow',hop('📱 Unterwegs','App & Browser'),el('span','','→'),hop('☁️ Nabu Casa','Fernzugriff'),el('span','','→'),hop('🏠 Zuhause','Home Assistant')),el('h3','','Kosten & Status'));
  return[head('ha','Home Assistant',d.ha),box]}
 
 function history(d){
@@ -86,7 +124,7 @@ function history(d){
  return[el('h2','',el('span','','Verlauf')),el('div','card',el('div','chart',...cols))]}
 
 function render(d){if(!d.stand){setTimeout(get,2000);return}
- app.replaceChildren(...[overview(d),...tiles(d),...plan(d),...home(d),...history(d),
+ app.replaceChildren(...[overview(d),...tiles(d),...map(d),...scaleway(d),...renewals(d),...home(d),...history(d),
   sub(`Stand ${new Date(d.stand).toLocaleString('de-DE')} · 1 $ = ${d.kurs.toFixed(3)} € · maßgeblich sind die Rechnungen`)].filter(Boolean))}
 const get=()=>fetch('api/data').then(r=>r.json()).then(render).catch(()=>app.replaceChildren(sub('Keine Verbindung zum Add-on')));
 get();

@@ -93,9 +93,11 @@ def bunny(o, http):
                 name, detail, state = pick(x)
                 item = {"typ": label, "name": name, "info": " · ".join(filter(None, detail)), "status": state}
                 if label == "Pull Zone":  # Verknüpfungen für den Plan
-                    item.update(info=mb(x.get("MonthlyBandwidthUsed")) + " Traffic", storage=x.get("StorageZoneId"),
+                    item.update(info=mb(x.get("MonthlyBandwidthUsed")) + " Traffic", storage=x.get("StorageZoneId"), script=x.get("MiddlewareScriptId"),
                                 hosts=[h["Value"] for h in x.get("Hostnames") or [] if not h.get("IsSystemHostname")])
                 if label == "Storage Zone":
+                    item.update(id=x.get("Id"), region=x.get("Region"))
+                if label == "Edge Script":
                     item["id"] = x.get("Id")
                 items.append(item)
         except Exception as e:
