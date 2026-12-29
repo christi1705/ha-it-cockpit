@@ -117,17 +117,36 @@ class App:
             log.error("Antwort von Withings hat ein unerwartetes Format (%s).", type(err).__name__)
             self.status("Abruf fehlgeschlagen")
             return False
-        for key, (cfg, value) in values.items():
-            self.announce(key, cfg)
-            self.mqtt.publish(f"{BASE}/{key}", str(value), retain=True)
+        new = self.publish_new(values)
         self.status("OK" if values else "Keine Messwerte")
         self.mqtt.publish(f"{BASE}/letzter_abruf", self.last_run.isoformat(), retain=True)
-        log.info("%d Werte übernommen.", len(values))
+        log.info("%d Werte gelesen, %d neu.", len(values), new)
         with open(f"{DATA}/erfolg", "w", encoding="utf-8") as f:
             f.write(self.credentials)
         if os.path.exists(f"{DATA}/abgelehnt"):
             os.remove(f"{DATA}/abgelehnt")
         return True
+
+    def publish_new(self, values):
+        """Sendet nur neue Messungen, damit ein Abruf nicht wie ein Wiegen aussieht."""
+        path = f"{DATA}/gesendet.json"
+        try:
+            with open(path, encoding="utf-8") as f:
+                sent = json.load(f)
+        except (OSError, ValueError):
+            sent = {}
+        new = 0
+        # Zeitpunkte zuerst, damit sie beim Eintreffen der Werte schon stimmen
+        for key, (cfg, value, date) in sorted(
+                values.items(), key=lambda item: item[1][0].get("device_class") != "timestamp"):
+            self.announce(key, cfg)
+            if sent.get(key) != [date, value]:
+                self.mqtt.publish(f"{BASE}/{key}", str(value), retain=True)
+                sent[key] = [date, value]
+                new += 1
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(sent, f)
+        return new
 
     def run(self):
         diag = {"entity_category": "diagnostic"}

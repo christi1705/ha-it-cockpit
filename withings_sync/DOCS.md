@@ -22,6 +22,9 @@ Die Schaltfläche „Jetzt abrufen“ holt sofort.
 - Pro Messwert wird der neueste Stand übernommen. Der Verlauf in Home
   Assistant zeigt den Zeitpunkt des Abrufs, der Sensor „Letzte Messung“ den
   der Messung.
+- Gesendet wird nur, was neu gemessen wurde. „Letztes Wiegen“ und „Letzte
+  Körperanalyse“ nennen den Zeitpunkt für Gewicht bzw. Körperzusammensetzung,
+  etwa für die Weitergabe an Health Connect.
 - Messungen, die Withings keiner Person sicher zuordnen konnte, werden
   ausgelassen.
 - Pulswellengeschwindigkeit und Nervenwerte sind Rohwerte und deshalb

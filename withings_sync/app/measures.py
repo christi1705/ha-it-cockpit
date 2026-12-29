@@ -40,7 +40,7 @@ AMBIGUOUS = 1  # Gerät konnte die Messung keiner Person sicher zuordnen
 
 
 def parse(groups):
-    """Neuester Wert je Sensor: {Schlüssel: (Beschreibung, Wert)}."""
+    """Neuester Wert je Sensor: {Schlüssel: (Beschreibung, Wert, Messzeitpunkt)}."""
     out, newest = {}, None
     usable = [g for g in groups if g.get("category") == 1 and g.get("attrib") != AMBIGUOUS]
     for group in sorted(usable, key=lambda g: g["date"], reverse=True):
@@ -64,19 +64,24 @@ def parse(groups):
                 value = round(m["value"] * 10 ** m["unit"], 3)
             if m["type"] != 4 and newest is None:
                 newest = group["date"]
-            out[key] = (config(name, unit, dclass, digits, icon, enabled), value)
+            out[key] = (config(name, unit, dclass, digits, icon, enabled), value, group["date"])
     if "gewicht" in out and out.get("groesse", (0, 0))[1]:
         bmi = round(out["gewicht"][1] / out["groesse"][1] ** 2, 1)
-        out["bmi"] = (config("BMI", None, None, 1, "mdi:human", True), bmi)
-    if newest is not None:
-        out["letzte_messung"] = (
-            {"name": "Letzte Messung", "device_class": "timestamp"},
-            datetime.fromtimestamp(newest, timezone.utc).isoformat())
+        out["bmi"] = (config("BMI", None, None, 1, "mdi:human", True), bmi, out["gewicht"][2])
+    # Eigene Zeitpunkte: Gewicht kommt bei jedem Wiegen, die Analyse nicht immer
+    times = [("letzte_messung", "Letzte Messung", newest),
+             ("zeit_gewicht", "Letztes Wiegen", out.get("gewicht", (0, 0, None))[2]),
+             ("zeit_koerperanalyse", "Letzte Körperanalyse", out.get("koerperfett", (0, 0, None))[2])]
+    for key, name, date in times:
+        if date is not None:
+            out[key] = ({"name": name, "device_class": "timestamp", "force_update": True},
+                        datetime.fromtimestamp(date, timezone.utc).isoformat(), date)
     return out
 
 
 def config(name, unit, dclass, digits, icon, enabled):
-    cfg = {"name": name}
+    # Gleicher Wert bei einer neuen Messung soll trotzdem als neue Messung zählen
+    cfg = {"name": name, "force_update": True}
     if unit:
         cfg["unit_of_measurement"] = unit
     if dclass:
